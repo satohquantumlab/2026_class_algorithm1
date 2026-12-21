@@ -32,6 +32,7 @@ button{cursor:pointer}
 .top{padding-top:14px}
 .top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.02em;line-height:1.3}
 .top p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.top p a{color:var(--accent)}
 .scale{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:10px 0 0;font-size:12px;color:var(--muted)}
 .scale span{white-space:nowrap}
 .scale i{flex:1 1 140px;min-width:90px;height:6px;border-radius:3px;background:linear-gradient(90deg,#3A2A9B,#7A2BA0,#C2357F,#EE5A45,#F79A2A,#F9D54E,#FFF6CF)}
@@ -41,7 +42,7 @@ button{cursor:pointer}
 </style>
 <header class="top wrap">
   <h1>ソート・シミュレータ</h1>
-  <p>整列アルゴリズムの動きを、同じデータで並べて見比べます。アルゴリズムは Pascal で書かれていて、書き換えて試せます。</p>
+  <p>整列アルゴリズムの動きを、同じデータで並べて見比べます。アルゴリズムは Pascal で書かれていて、書き換えて試せます。小さなデータを 1 コマずつ追うときは <a href="https://satohquantumlab.github.io/2026_class_algorithm1/trace.html" target="_blank" rel="noopener">トレース・シミュレータ</a> を使ってください。</p>
   <div class="scale" aria-label="色の見方">
     <span>値が小さい</span><i></i><span>大きい</span>
     <span class="key"><b></b>比較している要素</span>
@@ -92,7 +93,7 @@ input[type=range]{accent-color:var(--accent)}
         <option value="custom">自分で入力</option>
       </select>
     </label>
-    <label id="seedbox">乱数の種 <input class="inp seed num" id="seed" type="number" min="0" step="1" value="1"></label>
+    <label id="seedbox" title="同じシードなら、同じデータになります">シード <input class="inp seed num" id="seed" type="number" min="0" step="1" value="1"></label>
     <button class="btn" id="regen" type="button">作り直す</button>
     <label id="custombox" hidden>数列 <input class="inp custom" id="custom" type="text" placeholder="例: 44 55 12 42 14 18 6 67" autocomplete="off"></label>
   </div>
@@ -206,6 +207,14 @@ input[type=range]{accent-color:var(--accent)}
 @media (max-width:900px){.c-note .in{grid-template-columns:minmax(0,1fr)}}
 .c-opts{display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 12px;font-size:12.5px;border-bottom:1px solid var(--line)}
 .c-opts label{display:inline-flex;gap:5px;align-items:center}
+.c-opts select.inp{height:26px;font-size:12.5px;padding:0 6px}
+.ref{border-collapse:collapse;font-size:12.5px;margin:8px 0 0;min-width:760px}
+.ref th,.ref td{border-bottom:1px solid var(--line);padding:5px 14px 5px 0;text-align:left;vertical-align:top}
+.ref th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+.ref td:first-child{white-space:nowrap;font-weight:600}
+.ref code{font-family:var(--mono);font-size:12.5px;white-space:pre-wrap}
+.ref small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.refwrap{overflow-x:auto}
 .c-tabs{display:none;padding:8px 12px 0}
 .c-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr)}
 .c-col{min-width:0;border-right:1px solid var(--line);display:flex;flex-direction:column}
@@ -262,6 +271,12 @@ input[type=range]{accent-color:var(--accent)}
     <div class="c-opts">
       <label><input type="checkbox" id="optdriver" checked> C と Python を、そのまま実行できる形にする（共通の宣言と動作確認用の main を付ける）</label>
       <label><input type="checkbox" id="optbreak" checked> C: 抜けるだけの goto を break / return に直す</label>
+      <label>C と Python の添字
+        <select class="inp" id="optbase">
+          <option value="1">Pascal と同じ（a[1]〜a[n]）</option>
+          <option value="0">0 始まりに直す（a[0]〜a[n-1]）</option>
+        </select>
+      </label>
     </div>
     <div class="c-tabs"><span class="seg" id="tabs" role="group" aria-label="言語"><button type="button" data-t="pas" aria-pressed="true">Pascal</button><button type="button" data-t="c">C</button><button type="button" data-t="py">Python</button></span></div>
     <div class="c-grid">
@@ -281,10 +296,48 @@ input[type=range]{accent-color:var(--accent)}
     <div class="c-msg" id="msg"></div>
     <div class="c-outp" id="outbox" hidden><b>write / writeln の出力</b><pre id="outtext"></pre></div>
     <details class="c-pre">
+      <summary>Pascal の書き方の早見表（C・Python との対応）</summary>
+      <div class="refwrap"><table class="ref">
+        <thead><tr><th>書きたいこと</th><th>Pascal</th><th>C</th><th>Python</th></tr></thead>
+        <tbody>
+        <tr><td>代入</td><td><code>x := e</code></td><td><code>x = e;</code></td><td><code>x = e</code></td></tr>
+        <tr><td>等しい・等しくない</td><td><code>=</code>　<code>&lt;&gt;</code></td><td><code>==</code>　<code>!=</code></td><td><code>==</code>　<code>!=</code></td></tr>
+        <tr><td>整数の商・余り</td><td><code>a div b</code>　<code>a mod b</code></td><td><code>a / b</code>　<code>a % b</code></td><td><code>a // b</code>　<code>a % b</code></td></tr>
+        <tr><td>かつ・または・否定</td><td><code>(i &lt;= n) and (a[i] &gt; w)</code>　<code>or</code>　<code>not</code><small>比較は ( ) で囲む</small></td><td><code>i &lt;= n &amp;&amp; a[i] &gt; w</code>　<code>||</code>　<code>!</code></td><td><code>i &lt;= n and a[i] &gt; w</code>　<code>or</code>　<code>not</code></td></tr>
+        <tr><td>文をまとめる</td><td><code>begin 文; 文 end</code></td><td><code>{ 文; 文; }</code></td><td>字下げをそろえる</td></tr>
+        <tr><td>条件</td><td><code>if c then 文 else 文</code><small>else の直前に ; を書かない</small></td><td><code>if (c) { … } else { … }</code></td><td><code>if c:</code> … <code>else:</code> …</td></tr>
+        <tr><td>前判定の繰返し</td><td><code>while c do 文</code></td><td><code>while (c) { … }</code></td><td><code>while c:</code> …</td></tr>
+        <tr><td>後判定の繰返し</td><td><code>repeat 文; 文 until c</code><small>c が成り立つまで繰り返す（必ず 1 回は実行）</small></td><td><code>do { … } while (!c);</code></td><td><code>while True:</code> … <code>if c: break</code></td></tr>
+        <tr><td>回数の決まった繰返し</td><td><code>for i := 1 to n do 文</code><br><code>for i := n downto 1 do 文</code><small>i は、その for の中で書き換えられない</small></td><td><code>for (i = 1; i &lt;= n; i++) { … }</code><br><code>for (i = n; i &gt;= 1; i--) { … }</code></td><td><code>for i in range(1, n + 1):</code><br><code>for i in range(n, 0, -1):</code></td></tr>
+        <tr><td>変数</td><td><code>var i, j: integer; w: itemtype;</code></td><td><code>int i, j; itemtype w;</code></td><td>宣言は要らない</td></tr>
+        <tr><td>定数・型の名前</td><td><code>const k = 10;</code>　<code>type index = integer;</code></td><td><code>enum { k = 10 };</code>　<code>typedef int index_t;</code></td><td><code>k = 10</code></td></tr>
+        <tr><td>配列</td><td><code>var b: array[1..size] of itemtype;</code>　<code>b[i]</code></td><td><code>itemtype b[size + 1];</code>　<code>b[i]</code></td><td><code>b = [0] * (size + 1)</code>　<code>b[i]</code></td></tr>
+        <tr><td>レコード</td><td><code>var r: record lo, hi: integer end;</code><br><code>r.lo</code>　<code>with r do lo := 1</code></td><td><code>struct { int lo, hi; } r;</code>　<code>r.lo</code></td><td>クラス　<code>r.lo</code></td></tr>
+        <tr><td>手続き</td><td><code>procedure p(x: integer; var y: integer);
+var t: integer;
+begin … end;</code><small>var の付いた引数は、呼出し元の変数を書き換える</small></td><td><code>void p(int x, int *y) {
+    int t;
+    …
+}</code></td><td><code>def p(x, y):
+    …
+    return y</code></td></tr>
+        <tr><td>関数</td><td><code>function f(x: integer): integer;
+begin f := 2*x end;</code><small>結果は、関数名への代入で決める</small></td><td><code>int f(int x) { return 2 * x; }</code></td><td><code>def f(x):
+    return 2 * x</code></td></tr>
+        <tr><td>途中で抜ける</td><td><code>goto 1</code><small>先頭に label 1; 、行き先の文に 1: を書く。break と exit も使える</small></td><td><code>break;</code>　<code>return;</code>　<code>goto L1;</code></td><td><code>break</code>　<code>return</code></td></tr>
+        <tr><td>コメント</td><td><code>{ … }</code></td><td><code>/* … */</code></td><td><code># …</code></td></tr>
+        <tr><td>出力</td><td><code>writeln(x, ' ', y)</code></td><td><code>printf("%d %d\n", x, y);</code></td><td><code>print(x, " ", y, sep="")</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>; は文と文の区切りです。end や until の直前には要りません。大文字と小文字は区別されません。C と Python の欄は、添字を Pascal と同じにした場合の形です。</p>
+      <p>変換は、左の欄の Pascal を書き換えるたびにやり直します。あらかじめ用意したプログラムだけでなく、上の表の範囲で書いたプログラムなら自分で書いたものも変換されます。使えないのは、ポインタ（^ と new）、文字と文字列の変数、集合、ファイル、列挙型、read による入力です。使うと、何行目のどこが読めないかを表示します。</p>
+      <p>Pascal としては動くのに変換できないものが 3 つあります。前へ戻る goto は Python にできません。var の付いた引数をもつ関数を式の中で呼ぶ書き方も Python にできません。添字の下限が負の配列は C にも Python にもできません。この場合も理由を表示します。</p>
+    </details>
+    <details class="c-pre">
       <summary>シミュレータが用意している共通の宣言と、プログラムの約束ごと</summary>
       <pre id="prelude"></pre>
       <p>整列の対象は a[1]〜a[n] です（a[0] は番兵に使えます）。いちばん最後に書いた「引数のない手続き」が実行されます。swap・min・max は、同じ名前の手続きを自分で書くとそちらが使われます。</p>
-      <p>使える Pascal は、手続き・関数（入れ子、var 引数、再帰）、配列、レコード、with、goto、for / while / repeat / case、整数・実数・真偽値までです。ポインタ・文字列・集合・ファイルには対応していません。and / or は左から順に評価し、結果が決まった時点で残りを評価しません。</p>
+      <p>and / or は左から順に評価し、結果が決まった時点で残りを評価しません。使える Pascal の範囲は、上の早見表にまとめてあります。</p>
     </details>
   </section>
 </main>
@@ -1182,7 +1235,11 @@ class PasAnalyzer {
       else return null;
     }
   }
-  markAssign(e) {
+  markAssign(e, node) {
+    // Pascal の規則: for の制御変数は、その for の中で書き換えられない（C に直すと動きが変わってしまう書き方でもある）
+    if (e.k === 'var' && this.forVars && this.forVars.indexOf(e.sym) >= 0) {
+      this.err('for の制御変数 ' + e.sym.name + ' は、その for の中で書き換えられません。書き換えたいときは while で書いてください', node);
+    }
     const r = this.rootVar(e);
     if (!r) return;
     r.assigned.add(this.curKey());
@@ -1205,7 +1262,7 @@ class PasAnalyzer {
         const base = this.expr(node.base);
         if (base.type.k !== 'array') this.err('添字 [ ] は配列にしか使えません（' + this.describe(node.base) + ' は配列ではありません）', node);
         const index = this.expr(node.index);
-        if (index.type.k !== 'int' && !(index.type.k === 'bool')) this.err('配列の添字は整数にしてください', node);
+        if (index.type.k !== 'int') this.err('配列の添字は整数にしてください', node);
         return { k: 'idx', base, index, type: base.type.elem, line: node.line };
       }
       case 'field': {
@@ -1302,7 +1359,7 @@ class PasAnalyzer {
       if (p.byRef) {
         if (!this.isLvalue(a)) this.err(sym.name + ' の ' + (i + 1) + ' 番目の引数は var 引数なので、変数（または配列要素）を渡してください', node);
         if (!pasSameType(p.type, a.type) && !(pasIsScalar(p.type) && p.type.k === a.type.k)) this.err(sym.name + ' の ' + (i + 1) + ' 番目の引数の型が合いません（' + pasTypeName(p.type) + ' が必要）', node);
-        this.markAssign(a);
+        this.markAssign(a, node);
       } else {
         this.checkAssignable(p.type, a.type, node, sym.name + ' の ' + (i + 1) + ' 番目の引数');
       }
@@ -1408,11 +1465,12 @@ class PasAnalyzer {
         if (!this.isLvalue(target)) this.err('代入の左辺が変数になっていません', node);
         const e = this.expr(node.expr);
         this.checkAssignable(target.type, e.type, node, '代入');
-        this.markAssign(target);
+        this.markAssign(target, node);
         return { k: 'assign', target, expr: e, item: this.isItemExpr(target) };
       }
       case 'callstmt': {
         const sym = this.scope.lookup(node.name);
+        if (!sym && /^(read|readln)$/i.test(node.name)) this.err('入力（' + node.name + '）には対応していません。整列するデータは、上の「データ」の欄で決めます', node);
         if (!sym) this.err('手続き「' + node.name + '」は宣言されていません', node);
         if (sym.kind === 'proc') {
           const args = this.callArgs(sym, node.args, node);
@@ -1447,12 +1505,14 @@ class PasAnalyzer {
         const v = this.expr(node.v);
         if (v.k !== 'var' || v.type.k !== 'int') this.err('for の制御変数 ' + node.v.name + ' は整数の変数にしてください', node);
         if (v.sym.byRef) this.err('for の制御変数に var 引数は使えません', node);
-        this.markAssign(v);
+        this.markAssign(v, node);
         const from = this.expr(node.from), to = this.expr(node.to);
         if (from.type.k !== 'int' || to.type.k !== 'int') this.err('for の範囲は整数にしてください', node);
         const tmp = this.allocSlot();
         this.loopDepth++;
+        (this.forVars || (this.forVars = [])).push(v.sym);
         const body = this.stmt(node.body);
+        this.forVars.pop();
         this.loopDepth--;
         return { k: 'for', v, from, to, down: node.down, body, tmp };
       }
@@ -1508,7 +1568,7 @@ class PasAnalyzer {
         if (!this.isLvalue(target) || target.type.k !== 'int') this.err(name + ' の引数は整数の変数にしてください', node);
         const d = argsN.length > 1 ? this.expr(argsN[1]) : { k: 'num', v: 1, type: T_INT };
         if (d.type.k !== 'int') this.err(name + ' の増分は整数にしてください', node);
-        this.markAssign(target);
+        this.markAssign(target, node);
         return { k: 'assign', target, expr: { k: 'bin', op: name === 'inc' ? '+' : '-', l: target, r: d, type: T_INT }, item: this.isItemExpr(target), incdec: name };
       }
       case 'write': case 'writeln': {
@@ -1694,6 +1754,7 @@ function pasRun(prog, data, opts) {
   let cap = 2048, ev = new Int32Array(cap * PAS_EV), ne = 0;
   let nCmp = 0, nMove = 0, nWrite = 0, nSwap = 0, nCall = 0;
   let LA = -1;
+  let touched0 = false;   // 下限 0 の itemtype 配列の 0 番目に触れたか（番兵の検出用）
   const rows = [{ name: 'a', lo: 0, hi: 0 }];
   const rowIndex = new Map([['a', 0]]);
   const out = [];
@@ -1755,7 +1816,7 @@ function pasRun(prog, data, opts) {
         } else {
           for (let i = 0; i < len; i++) d[i] = alloc(et, path + '[' + (t.lo + i) + ']', false);
         }
-        return { lo: t.lo, hi: t.hi, d, row, name: path };
+        return { lo: t.lo, hi: t.hi, d, row, name: path, z0: t.lo === 0 && pasIsScalar(et) && (isMain === true || et.item === true) };
       }
       case 'record': {
         const o = {};
@@ -1839,6 +1900,7 @@ function pasRun(prog, data, opts) {
         return (f) => {
           const A = B(f), i = I(f);
           if (i < A.lo || i > A.hi) rangeErr(A, i);
+          if (i === 0 && A.z0) touched0 = true;
           LA = A.row >= 0 ? A.row * PAS_REF_BASE + (i - A.lo) : -1;
           return A.d[i - A.lo];
         };
@@ -1923,6 +1985,7 @@ function pasRun(prog, data, opts) {
         return (f) => {
           const A = B(f), i = I(f);
           if (i < A.lo || i > A.hi) rangeErr(A, i);
+          if (i === 0 && A.z0) touched0 = true;
           return { c: A.d, k: i - A.lo, A };
         };
       }
@@ -2155,6 +2218,7 @@ function pasRun(prog, data, opts) {
           let i = I(f);
           if (boolIdx) i = i ? 1 : 0;
           if (i < A.lo || i > A.hi) rangeErr(A, i);
+          if (i === 0 && A.z0) touched0 = true;
           const v = X(f), k = i - A.lo;
           if (A.row >= 0) { push(2 | (A.row << 3), k, v, A.d[k]); nMove++; nWrite++; }
           else if (item) { push(3, 0, 0, 0); nMove++; }
@@ -2244,6 +2308,7 @@ function pasRun(prog, data, opts) {
   result.steps = steps;
   result.counts = { cmp: nCmp, move: nMove, write: nWrite, swap: nSwap, call: nCall };
   result.output = out.join('');
+  result.touchedZero = touched0;
   if (mainArr) {
     const fin = new Array(n);
     for (let i = 0; i < n; i++) fin[i] = mainArr.d[1 + i - mainArr.lo];
@@ -2442,6 +2507,10 @@ class PasGenBase {
 
   // 配列の要素数（上限 + 1）を表す式
   sizeExpr(t, node) {
+    if (this.base0 && this.rebased(t)) {   // 0 始まり: [1..hi] も、番兵の席を使わない [0..hi] も、要素は hi 個
+      const h0 = t.hiX;
+      return (!h0 || h0.k === 'num') ? String(t.hi) : this.ex(h0, 0);
+    }
     if (t.lo < 0) throw new PasError('下限が負の配列（' + t.lo + '..' + t.hi + '）は C / Python への変換に対応していません', 0);
     const h = t.hiX;
     if (!h || h.k === 'num') return String(t.hi + 1);
@@ -2451,6 +2520,311 @@ class PasGenBase {
     }
     if (h.k === 'bin' && h.op === '+' && h.r.k === 'num') return this.ex(h.l, this.P_ADD) + ' + ' + (h.r.v + 1);
     return this.ex(h, this.P_ADD) + ' + 1';
+  }
+
+  // ============================================================
+  // 添字を 0 始まりに付け替える（opts.zeroBased のときだけ働く）
+  //   考え方: Pascal での値 v を、変換後は v - δ として持つ（δ は 0 か 1）。
+  //   「添字として使われる記憶場所」のまとまり（クラス）を調べ、そのクラスは δ = 1 にする。
+  //   整数式は「Σ 係数×項 + 定数」の形に直して δ を足し引きし、余計な +1 / -1 が残らないように出力する。
+  // ============================================================
+  setupBase0() {
+    this.base0 = false;
+    this.uf = new Map();
+    this.elemKeys = new Map();
+    this.forStack = [];
+    if (!this.opts.zeroBased) return;
+    const prog = this.prog;
+    this.mainArr = prog.symA && prog.symA.type.k === 'array' ? this.rootArr(prog.symA.type) : null;
+    this.base0 = true;
+    this.sentinel = !!this.opts.sentinelSeen;
+    this.inferKinds();
+    if (this.sentinel) {
+      this.base0 = false;
+      this.note('「0 始まり」を選んでいますが、このプログラムは a[0] を番兵などに使っているので、Pascal と同じ添字（1 始まり）のまま出力しています。0 始まりにするには、番兵をやめて添字の範囲を調べる書き方に直す必要があります');
+    } else {
+      this.note('添字を 0 始まりに直しています（Pascal の a[1]〜a[n] が a[0]〜a[n-1]）。添字を表す変数は Pascal より 1 小さい値を持ちます。どの変数を添字とみなすかは使われ方から自動で判断しています');
+    }
+  }
+  rootArr(t) { while (t.aliasOf) t = t.aliasOf; return t; }
+  isIdxInt(t) { return t.k === 'int' && !t.item; }
+  isItemArr(t) {
+    return t.k === 'array' && pasIsScalar(t.elem) && (t.elem.item === true || (!!this.mainArr && this.rootArr(t) === this.mainArr));
+  }
+  rebased(t) { return this.base0 && t.k === 'array' && (t.lo === 1 || (t.lo === 0 && this.isItemArr(t))); }
+  elemKey(t) {
+    const r = this.rootArr(t);
+    let k = this.elemKeys.get(r);
+    if (!k) { k = { elemOf: r }; this.elemKeys.set(r, k); }
+    return k;
+  }
+  keyOf(e) {
+    if (!e || !e.type || !this.isIdxInt(e.type)) return null;
+    switch (e.k) {
+      case 'var':
+        for (let i = this.forStack.length - 1; i >= 0; i--) if (this.forStack[i].v.sym === e.sym) return this.forKey(this.forStack[i]);
+        return e.sym === this.prog.symN ? null : e.sym;
+      case 'fld': return e.base.type.fmap.get(e.name.toLowerCase()) || null;
+      case 'wf': return e.w.recT.fmap.get(e.field.toLowerCase()) || null;
+      case 'idx': return this.elemKey(e.base.type);
+      case 'call': return e.proc.resultSym || null;
+    }
+    return null;
+  }
+  // for の制御変数は、その for の中だけ別のまとまりとして扱う（同じ変数を、ある for ではキーの番号、別の for では位置に使うプログラムがあるため）。
+  // 外側の手続きから見える変数（大域変数、入れ子の手続きが使う変数）は分けない。
+  forKey(s) {
+    const sym = s.v.sym;
+    if (!sym.owner || sym.captured || sym.byRef) return sym === this.prog.symN ? null : sym;
+    return s.vkey || (s.vkey = { forOf: sym });
+  }
+  stripLit(e) {
+    for (;;) {
+      if (e.k === 'bin' && (e.op === '+' || e.op === '-') && e.r.k === 'num') e = e.l;
+      else if (e.k === 'bin' && e.op === '+' && e.l.k === 'num') e = e.r;
+      else return e;
+    }
+  }
+  ufFind(k) {
+    let n = this.uf.get(k);
+    if (!n) { n = { p: null, I: 0, C: 0, pin: false, for1: false, soft: false }; this.uf.set(k, n); }
+    while (n.p) n = n.p;
+    return n;
+  }
+  ufUnion(a, b) {
+    if (!a || !b) return;
+    const x = this.ufFind(a), y = this.ufFind(b);
+    if (x !== y) { y.p = x; x.I += y.I; x.C += y.C; x.pin = x.pin || y.pin; x.for1 = x.for1 || y.for1; }
+  }
+  delta(k) {
+    if (!this.base0 || !k) return 0;
+    const n = this.ufFind(k);
+    return !n.pin && (n.I > n.C || n.soft) ? 1 : 0;
+  }
+  dOf(e) { return this.delta(this.keyOf(e)); }
+  unifyT(a, b) {
+    if (a.k === 'array' && b.k === 'array') {
+      if (this.isIdxInt(a.elem) && this.isIdxInt(b.elem)) this.ufUnion(this.elemKey(a), this.elemKey(b));
+      else if (!pasIsScalar(a.elem) && !pasIsScalar(b.elem)) this.unifyT(a.elem, b.elem);
+    } else if (a.k === 'record' && b.k === 'record' && a.order !== b.order) {
+      a.order.forEach((f, i) => {
+        const g = b.order[i];
+        if (!g) return;
+        if (this.isIdxInt(f.type) && this.isIdxInt(g.type)) this.ufUnion(f, g);
+        else if (!pasIsScalar(f.type) && !pasIsScalar(g.type)) this.unifyT(f.type, g.type);
+      });
+    }
+  }
+  constInt(e) {
+    switch (e.k) {
+      case 'num': return e.v;
+      case 'cref': return typeof e.sym.value === 'number' ? e.sym.value : null;
+      case 'un': { const v = this.constInt(e.e); return e.op === '-' && v !== null ? -v : null; }
+      case 'bin': {
+        const a = this.constInt(e.l), b = this.constInt(e.r);
+        if (a === null || b === null) return null;
+        return e.op === '+' ? a + b : e.op === '-' ? a - b : e.op === '*' ? a * b : null;
+      }
+    }
+    return null;
+  }
+  inferKinds() {
+    const sums = [], soft = [];
+    const bindArgs = (proc, args) => {
+      args.forEach((a, i) => {
+        visitE(a);
+        const p = proc.params[i];
+        if (!pasIsScalar(p.type)) { this.unifyT(p.type, a.type); return; }
+        if (!this.isIdxInt(p.type)) return;
+        const k = this.keyOf(p.byRef ? a : this.stripLit(a));
+        if (k) this.ufUnion(p, k);
+        else if (p.byRef) this.ufFind(p).pin = true;   // n やキーを var 引数で受ける場合は、ずらさない
+      });
+    };
+    const visitE = (e) => {
+      if (!e) return;
+      switch (e.k) {
+        case 'idx': {
+          visitE(e.base); visitE(e.index);
+          const bt = e.base.type;
+          if (bt.lo === 0 && this.isItemArr(bt)) {
+            const c = this.constInt(e.index);
+            if (c !== null && c < 1) this.sentinel = true;
+          }
+          const k = this.keyOf(this.stripLit(e.index));
+          if (k) { const n = this.ufFind(k); if (this.rebased(bt)) n.I++; else n.C++; }
+          return;
+        }
+        case 'fld': visitE(e.base); return;
+        case 'un': visitE(e.e); return;
+        case 'bin':
+          visitE(e.l); visitE(e.r);
+          if (e.op === '+') { const a = this.keyOf(e.l), b = this.keyOf(e.r); if (a && b) sums.push([a, b]); }
+          if (e.rel) soft.push([this.keyOf(this.stripLit(e.l)), this.keyOf(this.stripLit(e.r))]);
+          return;
+        case 'call': bindArgs(e.proc, e.args); return;
+        case 'bcall': e.args.forEach(visitE); return;
+      }
+    };
+    const visitS = (s) => {
+      if (!s) return;
+      switch (s.k) {
+        case 'seq': s.stmts.forEach(visitS); break;
+        case 'labeled': visitS(s.stmt); break;
+        case 'assign': {
+          visitE(s.target); visitE(s.expr);
+          if (!pasIsScalar(s.target.type)) { this.unifyT(s.target.type, s.expr.type); break; }
+          const tk = this.keyOf(s.target);
+          if (tk) {
+            if (s.expr.k === 'num' && s.expr.v === 0) this.ufFind(tk).C++;
+            else this.ufUnion(tk, this.keyOf(s.expr));
+          }
+          break;
+        }
+        case 'pcall': bindArgs(s.proc, s.args); break;
+        case 'if': visitE(s.cond); visitS(s.a); visitS(s.b); break;
+        case 'while': visitE(s.cond); visitS(s.body); break;
+        case 'repeat': visitS(s.body); visitE(s.cond); break;
+        case 'for':
+          visitE(s.from); visitE(s.to);
+          this.ufUnion(this.forKey(s), this.keyOf(s.from));
+          {
+            const fk = this.forKey(s), low = s.down ? s.to : s.from;
+            if (fk && low.k === 'num' && low.v === 1) this.ufFind(fk).for1 = true;
+            soft.push([fk, this.keyOf(this.stripLit(s.from))], [fk, this.keyOf(this.stripLit(s.to))]);
+          }
+          this.forStack.push(s);
+          visitS(s.body);
+          this.forStack.pop();
+          break;
+        case 'with': visitE(s.w.target); visitS(s.body); break;
+        case 'case': visitE(s.expr); s.arms.forEach((a) => visitS(a.stmt)); visitS(s.other); break;
+        case 'write': s.args.forEach(visitE); break;
+      }
+    };
+    for (const p of this.prog.procs) visitS(p.body);
+    visitS(this.prog.main);
+    for (const pr of sums) if (this.ufFind(pr[0]) === this.ufFind(pr[1])) this.ufFind(pr[0]).C += 2;
+    // 手がかりの無い for の制御変数（1 から数えるもの）は、添字とみなした変数と ±定数 の差で比べられていれば、同じく添字とみなす
+    // 例: for i := 1 to n-1 do for j := n downto i+1 … の i。どちらに決めても意味は変わらず、読みやすさだけの問題
+    const free = (n) => n.for1 && !n.pin && !n.soft && n.I === 0 && n.C === 0;
+    for (let changed = true; changed;) {
+      changed = false;
+      for (const [a, b] of soft) {
+        if (!a || !b) continue;
+        const x = this.ufFind(a), y = this.ufFind(b);
+        if (x === y) continue;
+        const dx = this.delta(a), dy = this.delta(b);
+        if (dx && !dy && free(y)) { y.soft = true; changed = true; }
+        else if (dy && !dx && free(x)) { x.soft = true; changed = true; }
+      }
+    }
+  }
+
+  // ---- 整数式を「Σ 係数×項 + 定数」（と δ）で表す ----
+  par(r, mp) { return r.p < mp ? '(' + r.s + ')' : r.s; }
+  lfAtom(r, d) { return { t: [{ s: r.s, k: 1, p: r.p }], c: 0, d: d || 0 }; }
+  lin(e) {
+    switch (e.k) {
+      case 'num': return { t: [], c: e.v, d: 0 };
+      case 'cref':
+        if (e.sym.builtin) return { t: [], c: e.sym.value, d: 0 };
+        return this.lfAtom(this.ex1Raw(e), 0);
+      case 'var': case 'fld': case 'wf': case 'idx': case 'call':
+        return this.lfAtom(this.ex1Raw(e), this.dOf(e));
+      case 'bcall':
+        if (e.name === 'succ' || e.name === 'pred') {
+          const L = this.lin(e.args[0]);
+          return { t: L.t, c: L.c + (e.name === 'succ' ? 1 : -1), d: L.d };
+        }
+        return this.lfAtom(this.ex1Raw(e), 0);
+      case 'un': {
+        const L = this.lin(e.e);
+        return { t: L.t.map((x) => ({ s: x.s, k: -x.k, p: x.p })), c: -L.c, d: -L.d };
+      }
+      case 'bin': {
+        const op = e.op, L = this.lin(e.l), R = this.lin(e.r);
+        if (op === '+' || op === '-') {
+          const g = op === '+' ? 1 : -1;
+          return { t: L.t.concat(R.t.map((x) => ({ s: x.s, k: g * x.k, p: x.p }))), c: L.c + g * R.c, d: L.d + g * R.d };
+        }
+        if (op === '*') {
+          const sc = (X, f) => ({ t: f === 0 ? [] : X.t.map((x) => ({ s: x.s, k: x.k * f, p: x.p })), c: X.c * f, d: X.d * f });
+          if (!L.t.length) return sc(R, L.c + L.d);
+          if (!R.t.length) return sc(L, R.c + R.d);
+          return this.lfAtom({ s: this.mat(L, 80) + ' * ' + this.mat(R, 81), p: 80 }, 0);
+        }
+        if (op === 'div') {
+          // (X + k·D) div D = X div D + k（添字は負にならないという前提で δ を外へ出す）
+          if (L.t.length && !R.t.length && R.c > 0 && L.d !== 0 && L.d % R.c === 0) {
+            return this.lfAtom({ s: this.par(this.fmt(L, L.c), 80) + this.divOp + R.c, p: 80 }, L.d / R.c);
+          }
+          return this.lfAtom({ s: this.mat(L, 80) + this.divOp + this.mat(R, 81), p: 80 }, 0);
+        }
+        if (op === 'mod') return this.lfAtom({ s: this.mat(L, 80) + ' % ' + this.mat(R, 81), p: 80 }, 0);
+      }
+    }
+    throw new PasError('式を 0 始まりに変換できません（' + e.k + '）', 0);
+  }
+  fmt(L, c) {
+    const ts = L.t.filter((x) => x.k !== 0);
+    if (!ts.length) return { s: String(c), p: c < 0 ? 90 : 100 };
+    const piece = (x) => {
+      const m = Math.abs(x.k);
+      return m === 1 ? x.s : m + ' * ' + (x.p < 81 || x.s[0] === '*' ? '(' + x.s + ')' : x.s);
+    };
+    const constFirst = ts[0].k < 0 && c > 0;
+    let s = constFirst ? String(c) : '', first = !constFirst;
+    for (const x of ts) {
+      const body = piece(x);
+      if (first) { s = x.k < 0 ? '-' + (Math.abs(x.k) === 1 && x.p < 100 ? '(' + body + ')' : body) : body; first = false; }
+      else s += (x.k < 0 ? ' - ' : ' + ') + (Math.abs(x.k) === 1 && x.p < 71 ? '(' + body + ')' : body);
+    }
+    if (!constFirst && c !== 0) s += c > 0 ? ' + ' + c : ' - ' + (-c);
+    let p = 70;
+    if (ts.length === 1 && c === 0) p = ts[0].k === 1 ? ts[0].p : ts[0].k === -1 ? 90 : 80;
+    return { s, p };
+  }
+  mat(L, mp) { return this.par(this.fmt(L, L.c + L.d), mp); }
+  // 値が「Pascal での値 - need」になる式
+  intEx(e, need) { const L = this.lin(e); return this.fmt(L, L.c + L.d - (need || 0)); }
+  // tidy: for 文の継続条件のように変換側で作った比較は、0 始まりの変数については定数が小さくなる向きの不等号を選ぶ（j >= i + 1 → j > i）
+  cmpLF(L, op, R, tidy) {
+    const sym = op === '=' ? '==' : op === '<>' ? '!=' : op;
+    const adj = R.d - L.d;
+    let lc = L.c, rc = R.c, o = sym;
+    if (adj !== 0 || (tidy && L.d === 1)) {
+      if (!L.t.length && R.t.length) {
+        lc = L.c - adj;
+        const alt = { '<=': ['<', -1], '<': ['<=', 1], '>=': ['>', 1], '>': ['>=', -1] }[sym];
+        if (alt && Math.abs(lc + alt[1]) < Math.abs(lc)) { o = alt[0]; lc += alt[1]; }
+      } else {
+        rc = R.c + adj;
+        const alt = { '<=': ['<', 1], '<': ['<=', -1], '>=': ['>', -1], '>': ['>=', 1] }[sym];
+        if (alt && Math.abs(rc + alt[1]) < Math.abs(rc)) { o = alt[0]; rc += alt[1]; }
+      }
+    }
+    return { s: this.par(this.fmt(L, lc), 61) + ' ' + o + ' ' + this.par(this.fmt(R, rc), 61), p: 60 };
+  }
+  // ---- 出力側から使う入口 ----
+  ex1(e) {
+    if (this.base0 && e.type && e.type.k === 'int') return this.intEx(e, 0);
+    return this.ex1Raw(e);
+  }
+  lv(e, mp) { return this.par(this.ex1Raw(e), mp || 0); }             // 記憶場所そのもの（代入の左辺など）
+  sub(e) { return this.base0 ? this.intEx(e.index, this.rebased(e.base.type) ? 1 : 0).s : this.ex(e.index, 0); }
+  assignVal(s) {                                                        // 代入の右辺
+    if (this.base0 && s.target.type.k === 'int') return this.intEx(s.expr, this.dOf(s.target)).s;
+    return this.ex(s.expr, 0);
+  }
+  argVal(p, a) {                                                        // 値引数
+    if (this.base0 && p.type.k === 'int') return this.intEx(a, this.delta(this.isIdxInt(p.type) ? p : null)).s;
+    return this.ex(a, 0);
+  }
+  caseSel(e) {
+    if (!this.base0) return { x: this.ex(e, 61), off: 0 };
+    const L = this.lin(e);
+    return { x: this.par(this.fmt(L, L.c), 61), off: L.d };
   }
 
   stmtsOf(s) {
@@ -2476,6 +2850,7 @@ class PasGenC extends PasGenBase {
     this.reserved = PAS_C_RESERVED;
     this.special = PAS_C_SPECIAL;
     this.P_ADD = 70;
+    this.divOp = ' / ';
     this.needBool = false;
     this.needString = false;
     this.needStdlib = false;
@@ -2612,7 +2987,7 @@ class PasGenC extends PasGenBase {
   }
   addr(a) {
     if (a.k === 'var' && this.isPtr(a.sym)) return this.vname(a.sym);
-    return '&' + this.ex(a, 100);
+    return '&' + this.lv(a, 100);
   }
   callArgs(proc, args) {
     const out = [];
@@ -2622,7 +2997,7 @@ class PasGenC extends PasGenBase {
         if (!p.byRef) this.note('C では配列の引数はコピーされません（値渡しの配列 ' + p.name + ' への書込みは呼出し元にも影響します）');
         out.push(this.ex(a, 0));
       } else if (p.byRef) out.push(this.addr(a));
-      else out.push(this.ex(a, 0));
+      else out.push(this.argVal(p, a));
     }
     for (const v of proc.free) {
       if (v.type.k === 'array') out.push(this.vname(v));
@@ -2631,7 +3006,7 @@ class PasGenC extends PasGenBase {
     }
     return out;
   }
-  ex1(e) {
+  ex1Raw(e) {
     switch (e.k) {
       case 'num': return { s: String(e.v), p: e.v < 0 ? 90 : 100 };
       case 'real': { let s = e.text || String(e.v); if (!/[.eE]/.test(s)) s += '.0'; return { s, p: 100 }; }
@@ -2647,7 +3022,7 @@ class PasGenC extends PasGenBase {
       }
       case 'wf': return this.fieldOf(e.w.target, e.field);
       case 'fld': return this.fieldOf(e.base, e.name);
-      case 'idx': return { s: this.ex(e.base, 100) + '[' + this.ex(e.index, 0) + ']', p: 100 };
+      case 'idx': return { s: this.ex(e.base, 100) + '[' + this.sub(e) + ']', p: 100 };
       case 'call': return { s: this.nameOf(e.proc) + '(' + this.callArgs(e.proc, e.args).join(', ') + ')', p: 100 };
       case 'bcall': {
         const a = e.args.length ? e.args[0] : null;
@@ -2685,6 +3060,7 @@ class PasGenC extends PasGenBase {
           return { s: side(e.l) + ' ' + sym + ' ' + side(e.r), p };
         }
         if (e.rel) {
+          if (this.base0 && e.l.type.k === 'int' && e.r.type.k === 'int') return this.cmpLF(this.lin(e.l), op, this.lin(e.r));
           const sym = op === '=' ? '==' : op === '<>' ? '!=' : op;
           return { s: this.ex(e.l, 61) + ' ' + sym + ' ' + this.ex(e.r, 61), p: 60 };
         }
@@ -2734,7 +3110,7 @@ class PasGenC extends PasGenBase {
       case 'with': for (const x of this.stmtsOf(s.body)) this.stmt(x); return;
       case 'assign': {
         const t = s.target;
-        if (this.tail && this.tail.has(s)) { this.emit('return ' + this.ex(s.expr, 0) + ';' + tc()); return; }
+        if (this.tail && this.tail.has(s)) { this.emit('return ' + this.assignVal(s) + ';' + tc()); return; }
         if (t.type.k === 'array') {
           this.needString = true;
           this.emit('memcpy(' + this.ex(t, 0) + ', ' + this.ex(s.expr, 0) + ', ' + this.sizeofType(t.type) + ');' + tc());
@@ -2742,12 +3118,12 @@ class PasGenC extends PasGenBase {
         }
         if (s.incdec) {
           const d = s.expr.r;
-          const lhs = this.ex(t, 90);
+          const lhs = this.lv(t, 90);
           if (d.k === 'num' && d.v === 1) this.emit((lhs[0] === '*' ? '(' + lhs + ')' : lhs) + (s.incdec === 'inc' ? '++' : '--') + ';' + tc());
           else this.emit(lhs + (s.incdec === 'inc' ? ' += ' : ' -= ') + this.ex(d, 0) + ';' + tc());
           return;
         }
-        this.emit(this.ex(t, 90) + ' = ' + this.ex(s.expr, 0) + ';' + tc());
+        this.emit(this.lv(t, 90) + ' = ' + this.assignVal(s) + ';' + tc());
         return;
       }
       case 'pcall':
@@ -2771,10 +3147,18 @@ class PasGenC extends PasGenBase {
         }
         return;
       case 'for': {
-        const v = this.ex(s.v, 90);
+        const v = this.lv(s.v, 90);
         const inc = (v[0] === '*' ? '(' + v + ')' : v) + (s.down ? '--' : '++');
-        this.emit('for (' + v + ' = ' + this.ex(s.from, 0) + '; ' + v + (s.down ? ' >= ' : ' <= ') + this.ex(s.to, 61) + '; ' + inc + ') {' + tc());
+        let from = this.ex(s.from, 0), cond = v + (s.down ? ' >= ' : ' <= ') + this.ex(s.to, 61);
+        if (this.base0) {
+          const dv = this.delta(this.forKey(s));
+          from = this.intEx(s.from, dv).s;
+          cond = this.cmpLF({ t: [{ s: v, k: 1, p: v[0] === '*' ? 90 : 100 }], c: 0, d: dv }, s.down ? '>=' : '<=', this.lin(s.to), true).s;
+        }
+        this.emit('for (' + v + ' = ' + from + '; ' + cond + '; ' + inc + ') {' + tc());
+        if (this.base0) this.forStack.push(s);
         this.body(s.body);
+        if (this.base0) this.forStack.pop();
         this.emit('}');
         return;
       }
@@ -2796,10 +3180,10 @@ class PasGenC extends PasGenBase {
         return;
       }
       case 'case': {
-        const x = this.ex(s.expr, 61);
+        const cs = this.caseSel(s.expr), x = cs.x;
         let first = true;
         for (const arm of s.arms) {
-          const cond = arm.vals.map((v) => v.lo === v.hi ? x + ' == ' + v.lo : '(' + x + ' >= ' + v.lo + ' && ' + x + ' <= ' + v.hi + ')').join(' || ');
+          const cond = arm.vals.map((v) => v.lo === v.hi ? x + ' == ' + (v.lo - cs.off) : '(' + x + ' >= ' + (v.lo - cs.off) + ' && ' + x + ' <= ' + (v.hi - cs.off) + ')').join(' || ');
           this.emit((first ? '' : '} else ') + 'if (' + cond + ') {' + (first ? tc() : ''));
           first = false;
           this.body(arm.stmt);
@@ -2896,6 +3280,7 @@ class PasGenC extends PasGenBase {
 
   generate() {
     const prog = this.prog;
+    this.setupBase0();
     this.assignNames();
     // 定数・型（宣言順）
     let firstUser = 1e9;
@@ -2957,7 +3342,8 @@ class PasGenC extends PasGenBase {
     const head = [];
     if (this.full) {
       head.push('/* Pascal から自動変換（ソート・シミュレータ）');
-      head.push('   添字は Pascal のまま: a[1]〜a[n] が整列の対象で、a[0] は番兵用 */');
+      head.push(this.base0 ? '   添字は 0 始まりに直してある: a[0]〜a[n-1] が整列の対象（Pascal の a[i] は a[i-1] に当たる） */'
+        : '   添字は Pascal のまま: a[1]〜a[n] が整列の対象で、a[0] は番兵用 */');
       const inc = ['#include <stdio.h>', '#include <stdlib.h>'];
       if (this.needBool) inc.push('#include <stdbool.h>');
       if (this.needString) inc.push('#include <string.h>');
@@ -2995,7 +3381,7 @@ class PasGenC extends PasGenBase {
       this.emit('int i, ok;');
       this.emit('');
       this.emit(N + ' = ' + n + ';');
-      this.emit('for (i = 1; i <= ' + N + '; i++) ' + A + '[i] = data[i - 1];');
+      this.emit(this.base0 ? 'for (i = 0; i < ' + N + '; i++) ' + A + '[i] = data[i];' : 'for (i = 1; i <= ' + N + '; i++) ' + A + '[i] = data[i - 1];');
     } else {
       this.needTime = true;
       const maxKey = (env.m || n + 1) - 1;
@@ -3004,27 +3390,28 @@ class PasGenC extends PasGenBase {
       this.emit(N + ' = ' + n + ';');
       this.emit('srand((unsigned)time(NULL));');
       if (maxKey >= n) {
-        this.emit('for (i = 1; i <= ' + N + '; i++) ' + A + '[i] = i;');
-        this.emit('for (i = ' + N + '; i > 1; i--) {  /* 1〜n をでたらめに並べ替える */');
+        this.emit(this.base0 ? 'for (i = 0; i < ' + N + '; i++) ' + A + '[i] = i + 1;' : 'for (i = 1; i <= ' + N + '; i++) ' + A + '[i] = i;');
+        this.emit(this.base0 ? 'for (i = ' + N + ' - 1; i > 0; i--) {  /* 1〜n をでたらめに並べ替える */' : 'for (i = ' + N + '; i > 1; i--) {  /* 1〜n をでたらめに並べ替える */');
         this.ind++;
-        this.emit('j = rand() % i + 1;');
+        this.emit(this.base0 ? 'j = rand() % (i + 1);' : 'j = rand() % i + 1;');
         this.emit('t = ' + A + '[i]; ' + A + '[i] = ' + A + '[j]; ' + A + '[j] = t;');
         this.ind--;
         this.emit('}');
       } else {
-        this.emit('for (i = 1; i <= ' + N + '; i++) ' + A + '[i] = rand() % ' + Math.max(1, maxKey) + ' + 1;  /* 1〜' + Math.max(1, maxKey) + ' の乱数（重複あり）*/');
+        this.emit((this.base0 ? 'for (i = 0; i < ' + N + '; i++) ' : 'for (i = 1; i <= ' + N + '; i++) ') + A + '[i] = rand() % ' + Math.max(1, maxKey) + ' + 1;  /* 1〜' + Math.max(1, maxKey) + ' の乱数（重複あり）*/');
       }
     }
     const show = n <= 64;
-    if (show) this.emit('printf("before:"); for (i = 1; i <= ' + N + '; i++) printf(" %d", ' + A + '[i]); printf("\\n");');
+    const loopAll = this.base0 ? 'for (i = 0; i < ' + N + '; i++)' : 'for (i = 1; i <= ' + N + '; i++)';
+    if (show) this.emit('printf("before:"); ' + loopAll + ' printf(" %d", ' + A + '[i]); printf("\\n");');
     this.emit('');
     if (prog.main) for (const x of this.stmtsOf(prog.main)) this.stmt(x);
     else if (prog.entry) this.emit(this.nameOf(prog.entry) + '();');
     else this.emitComment('実行する手続き（引数なし）がありません');
     this.emit('');
-    if (show) this.emit('printf("after: "); for (i = 1; i <= ' + N + '; i++) printf(" %d", ' + A + '[i]); printf("\\n");');
+    if (show) this.emit('printf("after: "); ' + loopAll + ' printf(" %d", ' + A + '[i]); printf("\\n");');
     this.emit('ok = 1;');
-    this.emit('for (i = 1; i < ' + N + '; i++) if (' + A + '[i] > ' + A + '[i + 1]) ok = 0;');
+    this.emit((this.base0 ? 'for (i = 0; i + 1 < ' + N + '; i++)' : 'for (i = 1; i < ' + N + '; i++)') + ' if (' + A + '[i] > ' + A + '[i + 1]) ok = 0;');
     this.emit('printf("%s\\n", ok ? "sorted: OK" : "sorted: NG");');
     this.emit('return 0;');
     this.ind--;
@@ -3045,6 +3432,7 @@ class PasGenPy extends PasGenBase {
     this.reserved = PAS_PY_RESERVED;
     this.special = {};
     this.P_ADD = 70;
+    this.divOp = ' // ';
     this.full = this.opts.driver !== false;
     this.needRandom = false;
     this.needCopy = false;
@@ -3071,14 +3459,14 @@ class PasGenPy extends PasGenBase {
   }
   pyRet(p) { return p.params.filter((v) => v.byRef && pasIsScalar(v.type)); }
 
-  pyInit(t) {
+  pyInit(t, key) {
     switch (t.k) {
-      case 'int': return '0';
+      case 'int': return this.base0 && !t.item && this.delta(key || null) ? '-1' : '0';   // 0 始まりでは「Pascal での 0」が -1
       case 'real': return '0.0';
       case 'bool': return 'False';
       case 'array': {
         const n = this.sizeExpr(t);
-        if (pasIsScalar(t.elem)) return '[' + this.pyInit(t.elem) + '] * ' + (/^\w+$/.test(n) ? n : '(' + n + ')');
+        if (pasIsScalar(t.elem)) return '[' + this.pyInit(t.elem, this.isIdxInt(t.elem) ? this.elemKey(t) : null) + '] * ' + (/^\w+$/.test(n) ? n : '(' + n + ')');
         return '[' + this.pyInit(t.elem) + ' for _ in range(' + n + ')]';
       }
       case 'record': return this.recName(t) + '()';
@@ -3091,7 +3479,7 @@ class PasGenPy extends PasGenBase {
     this.ind++;
     this.emit('def __init__(self):');
     this.ind++;
-    for (const f of t.order) this.emit('self.' + this.fixName(f.name) + ' = ' + this.pyInit(f.type));
+    for (const f of t.order) this.emit('self.' + this.fixName(f.name) + ' = ' + this.pyInit(f.type, f));
     this.ind--; this.ind--;
     this.blank();
   }
@@ -3122,11 +3510,12 @@ class PasGenPy extends PasGenBase {
         if (pasIsScalar(p.type.elem)) out.push('list(' + this.ex(a, 0) + ')');
         else { this.needCopy = true; out.push('copy.deepcopy(' + this.ex(a, 0) + ')'); }
       } else if (!p.byRef && p.type.k === 'record') { this.needCopy = true; out.push('copy.deepcopy(' + this.ex(a, 0) + ')'); }
-      else out.push(this.ex(a, 0));
+      else if (p.byRef) out.push(this.lv(a, 0));
+      else out.push(this.argVal(p, a));
     }
     return this.nameOf(proc) + '(' + out.join(', ') + ')';
   }
-  ex1(e) {
+  ex1Raw(e) {
     switch (e.k) {
       case 'num': return { s: String(e.v), p: e.v < 0 ? 90 : 100 };
       case 'real': { let s = e.text || String(e.v); if (!/[.eE]/.test(s)) s += '.0'; return { s, p: 100 }; }
@@ -3138,7 +3527,7 @@ class PasGenPy extends PasGenBase {
       case 'var': return { s: this.vname(e.sym), p: 100 };
       case 'wf': return { s: this.ex(e.w.target, 100) + '.' + this.fixName(e.field), p: 100 };
       case 'fld': return { s: this.ex(e.base, 100) + '.' + this.fixName(e.name), p: 100 };
-      case 'idx': return { s: this.ex(e.base, 100) + '[' + this.ex(e.index, 0) + ']', p: 100 };
+      case 'idx': return { s: this.ex(e.base, 100) + '[' + this.sub(e) + ']', p: 100 };
       case 'call':
         if (this.pyRet(e.proc).length) throw new PasError('関数 ' + e.proc.name + ' は var 引数（単純変数）をもつため、式の中での呼出しを Python に変換できません', 0);
         return { s: this.callStr(e.proc, e.args), p: 100 };
@@ -3176,6 +3565,7 @@ class PasGenPy extends PasGenBase {
           return { s: side(e.l) + ' ' + op + ' ' + side(e.r), p };
         }
         if (e.rel) {
+          if (this.base0 && e.l.type.k === 'int' && e.r.type.k === 'int') return this.cmpLF(this.lin(e.l), op, this.lin(e.r));
           const sym = op === '=' ? '==' : op === '<>' ? '!=' : op;
           return { s: this.ex(e.l, 61) + ' ' + sym + ' ' + this.ex(e.r, 61), p: 60 };
         }
@@ -3265,7 +3655,7 @@ class PasGenPy extends PasGenBase {
       case 'labeled': if (s.stmt.k !== 'empty') this.stmt(s.stmt); return;
       case 'assign': {
         const t = s.target;
-        if (this.tail && this.tail.has(s)) { this.emit('return ' + this.ex(s.expr, 0) + tc()); return; }
+        if (this.tail && this.tail.has(s)) { this.emit('return ' + this.assignVal(s) + tc()); return; }
         if (t.type.k === 'array') {
           if (pasIsScalar(t.type.elem)) this.emit(this.ex(t, 100) + '[:] = ' + this.ex(s.expr, 0) + tc());
           else { this.needCopy = true; this.emit(this.ex(t, 100) + '[:] = copy.deepcopy(' + this.ex(s.expr, 0) + ')' + tc()); }
@@ -3278,13 +3668,13 @@ class PasGenPy extends PasGenBase {
           } else this.emit(this.ex(t, 0) + ' = copy.deepcopy(' + this.ex(s.expr, 0) + ')' + tc());
           return;
         }
-        if (s.incdec) { this.emit(this.ex(t, 0) + (s.incdec === 'inc' ? ' += ' : ' -= ') + this.ex(s.expr.r, 0) + tc()); return; }
-        this.emit(this.ex(t, 0) + ' = ' + this.ex(s.expr, 0) + tc());
+        if (s.incdec) { this.emit(this.lv(t, 0) + (s.incdec === 'inc' ? ' += ' : ' -= ') + this.ex(s.expr.r, 0) + tc()); return; }
+        this.emit(this.lv(t, 0) + ' = ' + this.assignVal(s) + tc());
         return;
       }
       case 'pcall': {
         const rets = [];
-        s.proc.params.forEach((p, i) => { if (p.byRef && pasIsScalar(p.type)) rets.push(this.ex(s.args[i], 0)); });
+        s.proc.params.forEach((p, i) => { if (p.byRef && pasIsScalar(p.type)) rets.push(this.lv(s.args[i], 0)); });
         const call = this.callStr(s.proc, s.args);
         if (rets.length) {
           if (s.proc.isFunc) rets.unshift('_');
@@ -3312,12 +3702,19 @@ class PasGenPy extends PasGenBase {
         return;
       }
       case 'for': {
-        const v = this.ex(s.v, 0);
-        const range = s.down
+        const v = this.lv(s.v, 0);
+        let range = s.down
           ? 'range(' + this.ex(s.from, 0) + ', ' + this.minus1(s.to) + ', -1)'
           : 'range(' + this.ex(s.from, 0) + ', ' + this.plus1(s.to) + ')';
+        if (this.base0) {
+          const dv = this.delta(this.forKey(s)), from = this.intEx(s.from, dv).s;
+          if (s.down) range = 'range(' + from + ', ' + this.intEx(s.to, dv + 1).s + ', -1)';
+          else { const stop = this.intEx(s.to, dv - 1).s; range = from === '0' ? 'range(' + stop + ')' : 'range(' + from + ', ' + stop + ')'; }
+        }
         this.emit('for ' + v + ' in ' + range + ':' + tc());
+        if (this.base0) this.forStack.push(s);
         this.body(s.body);
+        if (this.base0) this.forStack.pop();
         return;
       }
       case 'goto':
@@ -3329,10 +3726,10 @@ class PasGenPy extends PasGenBase {
         }
         return;
       case 'case': {
-        const x = this.ex(s.expr, 61);
+        const cs = this.caseSel(s.expr), x = cs.x;
         let first = true;
         for (const arm of s.arms) {
-          const cond = arm.vals.map((v) => v.lo === v.hi ? x + ' == ' + v.lo : v.lo + ' <= ' + x + ' <= ' + v.hi).join(' or ');
+          const cond = arm.vals.map((v) => v.lo === v.hi ? x + ' == ' + (v.lo - cs.off) : (v.lo - cs.off) + ' <= ' + x + ' <= ' + (v.hi - cs.off)).join(' or ');
           this.emit((first ? 'if ' : 'elif ') + cond + ':' + (first ? tc() : ''));
           first = false;
           this.body(arm.stmt);
@@ -3392,14 +3789,14 @@ class PasGenPy extends PasGenBase {
         const vu = v.origin === 'user';
         if (!pasIsScalar(v.type) || v.captured) {
           this.leading(v.line, vu);
-          this.emit(this.nameOf(v) + ' = ' + this.pyInit(v.type) + this.trailing(v.line, vu));
+          this.emit(this.nameOf(v) + ' = ' + this.pyInit(v.type, v) + this.trailing(v.line, vu));
         }
       } else if (it.k === 'proc') {
         this.emitProc(it.sym);
         this.blank();
       }
     }
-    if (p.resultSym && p.resultSym.captured) this.emit(this.resultName(p) + ' = ' + this.pyInit(p.ret));
+    if (p.resultSym && p.resultSym.captured) this.emit(this.resultName(p) + ' = ' + this.pyInit(p.ret, p.resultSym));
     if (u) {
       this.leading(p.bodyLine, true);
       const t = this.trailing(p.bodyLine, true);
@@ -3418,6 +3815,7 @@ class PasGenPy extends PasGenBase {
   generate() {
     const prog = this.prog;
     // モジュールの先頭レベルで使う名前
+    this.setupBase0();
     for (const it of prog.block.items) if (it.sym) this.used.add(this.nameOf(it.sym));
     let firstUser = 1e9;
     for (const it of prog.block.items) if (it.sym && it.sym.origin === 'user' && it.sym.line < firstUser) firstUser = it.sym.line;
@@ -3442,7 +3840,7 @@ class PasGenPy extends PasGenBase {
       if (!this.want(v)) continue;
       const u = v.origin === 'user';
       this.leading(v.line, u);
-      this.emit(this.nameOf(v) + ' = ' + this.pyInit(v.type) + this.trailing(v.line, u));
+      this.emit(this.nameOf(v) + ' = ' + this.pyInit(v.type, v === prog.symN ? null : v) + this.trailing(v.line, u));
     }
     for (const it of prog.block.items) if (it.k === 'proc') this.emitProc(it.sym);
     if (!prog.main) this.leading(1e9, true);
@@ -3456,7 +3854,8 @@ class PasGenPy extends PasGenBase {
     const head = [];
     if (this.full) {
       head.push('# Pascal から自動変換（ソート・シミュレータ）');
-      head.push('# 添字は Pascal のまま: a[1]〜a[n] が整列の対象で、a[0] は番兵用');
+      head.push(this.base0 ? '# 添字は 0 始まりに直してある: a[0]〜a[n-1] が整列の対象（Pascal の a[i] は a[i-1] に当たる）'
+        : '# 添字は Pascal のまま: a[1]〜a[n] が整列の対象で、a[0] は番兵用');
     }
     if (this.needRandom) head.push('import random');
     if (this.needCopy) head.push('import copy');
@@ -3506,17 +3905,18 @@ class PasGenPy extends PasGenBase {
         this.emit('data = [random.randint(1, ' + Math.max(1, maxKey) + ') for _ in range(' + N + ')]  # 重複あり');
       }
     }
-    this.emit('for i in range(1, ' + N + ' + 1):');
-    this.ind++; this.emit(A + '[i] = data[i - 1]'); this.ind--;
+    if (this.base0) { this.emit('for i in range(' + N + '):'); this.ind++; this.emit(A + '[i] = data[i]'); this.ind--; }
+    else { this.emit('for i in range(1, ' + N + ' + 1):'); this.ind++; this.emit(A + '[i] = data[i - 1]'); this.ind--; }
+    const all = this.base0 ? A + '[:' + N + ']' : A + '[1:' + N + ' + 1]';
     const show = n <= 64;
-    if (show) this.emit('print("before:", *' + A + '[1:' + N + ' + 1])');
+    if (show) this.emit('print("before:", *' + all + ')');
     this.emit('');
     if (prog.main) { const l = this.stmtsOf(prog.main); this.emitList(l, 0, l.length); }
     else if (prog.entry) this.emit(this.nameOf(prog.entry) + '()');
     else this.emitComment('実行する手続き（引数なし）がありません');
     this.emit('');
-    if (show) this.emit('print("after: ", *' + A + '[1:' + N + ' + 1])');
-    this.emit('ok = all(' + A + '[i] <= ' + A + '[i + 1] for i in range(1, ' + N + '))');
+    if (show) this.emit('print("after: ", *' + all + ')');
+    this.emit('ok = all(' + A + '[i] <= ' + A + '[i + 1] for i in range(' + (this.base0 ? N + ' - 1' : '1, ' + N) + '))');
     this.emit('print("sorted: OK" if ok else "sorted: NG")');
     this.ind--;
     this.blank(); this.lines.push('');
@@ -3970,7 +4370,7 @@ const PAS_NOTES = {
     panels: [], sel: null,
     playing: false, t: 0, Tmax: 0, speed: 60, speedPos: 40, speedAuto: true,
     clock: 'ops', view: 'both', tsShared: true,
-    optDriver: true, optBreak: true,
+    optDriver: true, optBreak: true, optBase0: false,
     dirty: true
   };
   let uid = 0;
@@ -4553,7 +4953,7 @@ const PAS_NOTES = {
     $('#seedbox').hidden = !rnd; $('#regen').hidden = !rnd;
     $('#n').disabled = S.dist === 'custom';
     for (const b of $('#view').children) b.setAttribute('aria-pressed', b.dataset.v === S.view ? 'true' : 'false');
-    $('#optdriver').checked = S.optDriver; $('#optbreak').checked = S.optBreak;
+    $('#optdriver').checked = S.optDriver; $('#optbreak').checked = S.optBreak; $('#optbase').value = S.optBase0 ? '0' : '1';
     $('#add').disabled = S.panels.length >= MAX_PANELS;
     setSpeed(S.speed, false);
   }
@@ -4624,15 +5024,24 @@ const PAS_NOTES = {
     let prog = null, err = null;
     try { prog = pasCompile(p.draft, env()); }
     catch (e) { if (e && e.pas) err = { msg: e.message, line: e.line }; else throw e; }
-    const notes = [];
+    const noteMap = new Map();
+    const addNotes = (lang, list) => list.forEach((x) => { if (!noteMap.has(x)) noteMap.set(x, []); noteMap.get(x).push(lang); });
     const o = { driver: S.optDriver, gotoToBreak: S.optBreak, data: S.data };
     let cErr = null, pyErr = null;
     if (prog) {
-      try { const r = pasToC(prog, o); codeOut.c = r.code; r.notes.forEach((x) => notes.push('C: ' + x)); }
+      if (S.optBase0) {
+        // 0 始まりにできるか: a[0]（番兵の席）に触れるプログラムかどうかを、短いデータで実際に動かして確かめる
+        const probe = pasRun(pasCompile(p.draft, env()), S.data.slice(0, Math.min(S.n, 48)), { stepLimit: 400000, eventLimit: 200000, seed: S.seed });
+        o.zeroBased = true;
+        o.sentinelSeen = probe.touchedZero || (p.draft === p.src && !!p.res && p.res.touchedZero);
+      }
+      try { const r = pasToC(prog, o); codeOut.c = r.code; addNotes('C', r.notes); }
       catch (e) { if (e && e.pas) cErr = e.message; else throw e; }
-      try { const r = pasToPython(pasCompile(p.draft, env()), o); codeOut.py = r.code; r.notes.forEach((x) => notes.push('Python: ' + x)); }
+      try { const r = pasToPython(pasCompile(p.draft, env()), o); codeOut.py = r.code; addNotes('Python', r.notes); }
       catch (e) { if (e && e.pas) pyErr = e.message; else throw e; }
     }
+    const notes = [];
+    noteMap.forEach((langs, text) => notes.push((langs.length > 1 ? 'C・Python' : langs[0]) + ': ' + text));
     const outc = $('#outc'), outpy = $('#outpy');
     if (cErr) codeOut.c = '/* C に変換できません: ' + cErr + ' */\n';
     if (pyErr) codeOut.py = '# Python に変換できません: ' + pyErr + '\n';
@@ -4747,7 +5156,7 @@ const PAS_NOTES = {
   function serialize() {
     return {
       v: 1, n: S.n, dist: S.dist, seed: S.seed, custom: S.custom, clock: S.clock, view: S.view, tsShared: S.tsShared,
-      speed: S.speed, speedAuto: S.speedAuto, optDriver: S.optDriver, optBreak: S.optBreak,
+      speed: S.speed, speedAuto: S.speedAuto, optDriver: S.optDriver, optBreak: S.optBreak, optBase0: S.optBase0,
       sel: S.panels.indexOf(S.sel),
       panels: S.panels.map((p) => ({ p: p.presetId, s: p.edited ? p.src : null, d: p.draft !== p.src ? p.draft : null }))
     };
@@ -4770,7 +5179,7 @@ const PAS_NOTES = {
     S.tsShared = d.tsShared !== false;
     S.speed = Number(d.speed) > 0 ? Number(d.speed) : 60;
     S.speedAuto = d.speedAuto !== false;
-    S.optDriver = d.optDriver !== false; S.optBreak = d.optBreak !== false;
+    S.optDriver = d.optDriver !== false; S.optBreak = d.optBreak !== false; S.optBase0 = d.optBase0 === true;
     for (const x of d.panels.slice(0, MAX_PANELS)) {
       if (!x || !PRESET[x.p]) continue;
       addPanel(x.p, typeof x.s === 'string' ? x.s : null, typeof x.d === 'string' ? x.d : null, true);
@@ -4887,6 +5296,7 @@ const PAS_NOTES = {
     });
     $('#optdriver').addEventListener('change', (e) => { S.optDriver = e.target.checked; refreshCode(); save(); });
     $('#optbreak').addEventListener('change', (e) => { S.optBreak = e.target.checked; refreshCode(); save(); });
+    $('#optbase').addEventListener('change', (e) => { S.optBase0 = e.target.value === '0'; refreshCode(); save(); });
     $('#code').addEventListener('click', (e) => {
       const b = e.target.closest('[data-copy]');
       if (!b) return;
